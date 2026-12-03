@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Помилка" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Під час обробки запиту сталася помилка." xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="Ідентифікатор запиту:" xml:space="preserve">
+    <value>Request ID:</value>
+  </data>
+  <data name="Режим розробки (Development Mode)" xml:space="preserve">
+    <value>Development Mode</value>
+  </data>
+  <data name="Перехід у середовище {0} покаже докладнішу інформацію про помилку, що сталася." xml:space="preserve">
+    <value>Switching to the {0} environment will display more detailed information about the error that occurred.</value>
+  </data>
+  <data name="Середовище Development не можна вмикати для розгорнутих застосунків." xml:space="preserve">
+    <value>The Development environment shouldn't be enabled for deployed applications.</value>
+  </data>
+  <data name="Воно може показати кінцевим користувачам чутливу інформацію з винятків." xml:space="preserve">
+    <value>It can result in displaying sensitive information from exceptions to end users.</value>
+  </data>
+  <data name="Для локального налагодження задайте змінній середовища {0} значення {1} і перезапустіть застосунок." xml:space="preserve">
+    <value>For local debugging, set the {0} environment variable to {1} and restart the app.</value>
+  </data>
+</root>

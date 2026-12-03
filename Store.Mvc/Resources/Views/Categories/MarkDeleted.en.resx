@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Позначення категорії на видалення" xml:space="preserve">
+    <value>Mark category as deleted</value>
+  </data>
+  <data name="Позначити категорію «{0}» на видалення? Усі її товари буде заблоковано." xml:space="preserve">
+    <value>Mark the category “{0}” as deleted? All its products will be blocked.</value>
+  </data>
+  <data name="Позначити на видалення" xml:space="preserve">
+    <value>Mark as deleted</value>
+  </data>
+  <data name="Скасувати" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+</root>

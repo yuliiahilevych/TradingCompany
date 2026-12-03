@@ -1,0 +1,24 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = Localizer["Помилка"];
+}
+
+<h1 class="text-danger">@Localizer["Помилка"]</h1>
+<h2 class="text-danger">@Localizer["Під час обробки запиту сталася помилка."]</h2>
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>@Localizer["Ідентифікатор запиту:"]</strong> <code>@Model.RequestId</code>
+    </p>
+}
+
+<h3>@Localizer["Режим розробки (Development Mode)"]</h3>
+<p>
+    @Localizer["Перехід у середовище {0} покаже докладнішу інформацію про помилку, що сталася.", "Development"]
+</p>
+<p>
+    <strong>@Localizer["Середовище Development не можна вмикати для розгорнутих застосунків."]</strong>
+    @Localizer["Воно може показати кінцевим користувачам чутливу інформацію з винятків."]
+    @Localizer["Для локального налагодження задайте змінній середовища {0} значення {1} і перезапустіть застосунок.", "ASPNETCORE_ENVIRONMENT", "Development"]
+</p>

@@ -1,0 +1,65 @@
+﻿@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = Localizer["Категорії"];
+
+    (string Key, string Title)[] columns = [("id", "ID"), ("name", Localizer["Назва"].Value)];
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">@Localizer["Додати"]</a>
+</p>
+
+@if (Model.Categories.Count == 0)
+{
+    <p>@Localizer["Категорій ще немає."]</p>
+}
+else
+{
+    <p class="text-muted">@Localizer["Усього категорій: {0}", Model.Categories.Count]</p>
+
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                @foreach (var (key, title) in columns)
+                {
+                    <th>
+                        <a asp-action="Index" asp-route-sort="@Model.NextSort(key)">@title</a> @Model.SortMark(key)
+                    </th>
+                }
+                <th>@Localizer["Опис"]</th>
+                <th>@Localizer["Статус"]</th>
+                <th>@Localizer["Створено"]</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var category in Model.Categories)
+            {
+                <tr>
+                    <td>@category.CategoryId</td>
+                    <td>@category.CategoryName</td>
+                    <td>@category.Description</td>
+                    <td><partial name="_Status" model="category.IsDeleted" /></td>
+                    <td>@category.RowInsertTime.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@category.CategoryId" class="btn btn-sm btn-outline-secondary">@Localizer["Докладно"]</a>
+                        <a asp-action="Edit" asp-route-id="@category.CategoryId" class="btn btn-sm btn-outline-primary">@Localizer["Змінити"]</a>
+                        @if (category.IsDeleted)
+                        {
+                            <form asp-action="Restore" asp-route-id="@category.CategoryId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">@Localizer["Відновити"]</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-action="MarkDeleted" asp-route-id="@category.CategoryId" class="btn btn-sm btn-outline-danger">@Localizer["Позначити на видалення"]</a>
+                        }
+                        <a asp-action="Delete" asp-route-id="@category.CategoryId" class="btn btn-sm btn-outline-danger">@Localizer["Видалити"]</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

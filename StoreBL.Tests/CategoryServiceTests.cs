@@ -128,5 +128,79 @@ namespace StoreBL.Tests
 
             _categoryDal.Verify(d => d.Delete(1), Times.Once);
         }
+
+        // ----- Асинхронні версії -----
+
+        private void SetupAsync(params ProductDTO[] products)
+        {
+            _categoryDal.Setup(d => d.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => _categoryDal.Object.GetAll());
+            _categoryDal.Setup(d => d.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int id, CancellationToken _) => _categoryDal.Object.GetById(id));
+            _productDal.Setup(d => d.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => [.. products]);
+        }
+
+        [TestCase("")]
+        [TestCase("toys")]
+        public void CreateAsync_EmptyOrDuplicateName_ThrowsAndDoesNotCallDal(string name)
+        {
+            SetupAsync();
+
+            Assert.ThrowsAsync<BusinessRuleException>(() => _service.CreateAsync(new CategoryDTO { CategoryName = name }));
+            _categoryDal.Verify(d => d.CreateAsync(It.IsAny<CategoryDTO>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task UpdateAsync_SameCategory_IsNotDuplicateOfItself()
+        {
+            SetupAsync();
+
+            await _service.UpdateAsync(new CategoryDTO { CategoryId = 1, CategoryName = " Toys ", Description = "new" });
+
+            _categoryDal.Verify(d => d.UpdateAsync(
+                It.Is<CategoryDTO>(c => c.CategoryName == "Toys" && c.Description == "new"), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task MarkDeletedAsync_BlocksAllProductsOfThisCategory()
+        {
+            SetupAsync(
+                new ProductDTO { ProductId = 10, CategoryId = 1 },
+                new ProductDTO { ProductId = 11, CategoryId = 1 },
+                new ProductDTO { ProductId = 20, CategoryId = 2 });
+
+            Assert.That(await _service.MarkDeletedAsync(1), Is.True);
+
+            _categoryDal.Verify(d => d.UpdateAsync(It.Is<CategoryDTO>(c => c.IsDeleted), It.IsAny<CancellationToken>()), Times.Once);
+            _productDal.Verify(d => d.UpdateAsync(It.Is<ProductDTO>(p => p.CategoryId == 1 && p.IsBlocked), It.IsAny<CancellationToken>()), Times.Exactly(2));
+            _productDal.Verify(d => d.UpdateAsync(It.Is<ProductDTO>(p => p.CategoryId == 2), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task RestoreAsync_DoesNotUnblockProducts()
+        {
+            SetupAsync(new ProductDTO { ProductId = 10, CategoryId = 1, IsBlocked = true });
+
+            await _service.RestoreAsync(1);
+
+            _categoryDal.Verify(d => d.UpdateAsync(It.Is<CategoryDTO>(c => !c.IsDeleted), It.IsAny<CancellationToken>()), Times.Once);
+            _productDal.Verify(d => d.UpdateAsync(It.IsAny<ProductDTO>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public void DeleteAsync_CategoryWithProducts_Throws()
+        {
+            SetupAsync(new ProductDTO { ProductId = 10, CategoryId = 1 });
+
+            Assert.ThrowsAsync<BusinessRuleException>(() => _service.DeleteAsync(1));
+            _categoryDal.Verify(d => d.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task GetByIdAsync_Missing_ReturnsNull()
+        {
+            SetupAsync();
+
+            Assert.That(await _service.GetByIdAsync(99), Is.Null);
+        }
     }
 }

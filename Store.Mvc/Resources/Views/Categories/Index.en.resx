@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Назва" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Категорії" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Додати" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Категорій ще немає." xml:space="preserve">
+    <value>There are no categories yet.</value>
+  </data>
+  <data name="Усього категорій: {0}" xml:space="preserve">
+    <value>Total categories: {0}</value>
+  </data>
+  <data name="Опис" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Статус" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Створено" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Докладно" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Змінити" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Відновити" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Позначити на видалення" xml:space="preserve">
+    <value>Mark as deleted</value>
+  </data>
+  <data name="Видалити" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+</root>

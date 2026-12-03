@@ -120,5 +120,54 @@ namespace StoreDAL.Tests
 
             Assert.That(_dal.GetById(user.UserId), Is.Null);
         }
+
+        [Test]
+        public async Task CreateAsync_ThenGetByLoginAsync_ReturnsUserWithRole()
+        {
+            var created = await _dal.CreateAsync(new UserDTO
+            {
+                Login = "async_user",
+                PasswordHash = new byte[32],
+                PasswordSalt = Guid.NewGuid(),
+                RoleId = _sellerRoleId,
+                IsActive = true
+            });
+
+            var found = await _dal.GetByLoginAsync("async_user");
+
+            Assert.That(found!.UserId, Is.EqualTo(created.UserId));
+            Assert.That(found.RoleName, Is.EqualTo("Seller"));
+            Assert.That(created.RoleName, Is.EqualTo("Seller"));
+        }
+
+        [Test]
+        public async Task GetByIdAsync_ExistingAndMissingUser_ReturnsUserOrNull()
+        {
+            var created = AddUser("manager1", _managerRoleId);
+
+            Assert.That((await _dal.GetByIdAsync(created.UserId))!.Login, Is.EqualTo("manager1"));
+            Assert.That(await _dal.GetByIdAsync(99999), Is.Null);
+            Assert.That(await _dal.GetByLoginAsync("nobody"), Is.Null);
+        }
+
+        [Test]
+        public async Task UpdateAsync_ExistingUser_SavesNewSalt()
+        {
+            var user = AddUser("manager1", _managerRoleId);
+            user.PasswordSalt = Guid.NewGuid();
+
+            var updated = await _dal.UpdateAsync(user);
+
+            Assert.That(updated, Is.True);
+            Assert.That((await _dal.GetByIdAsync(user.UserId))!.PasswordSalt, Is.EqualTo(user.PasswordSalt));
+            Assert.That(await _dal.UpdateAsync(new UserDTO { UserId = 99999 }), Is.False);
+        }
+
+        [Test]
+        public async Task GetRoleIdByNameAsync_ExistingAndMissingRole_ReturnsIdOrNull()
+        {
+            Assert.That(await _dal.GetRoleIdByNameAsync("Seller"), Is.EqualTo(_sellerRoleId));
+            Assert.That(await _dal.GetRoleIdByNameAsync("Unknown"), Is.Null);
+        }
     }
 }

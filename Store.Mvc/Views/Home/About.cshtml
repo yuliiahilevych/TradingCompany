@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = Localizer["Про застосунок"];
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>@Localizer["TradingCompany — навчальний проєкт торговельної компанії. Вебверсія призначена для менеджера товарів."]</p>
+
+<p>@Localizer["Застосунок складається з шарів:"]</p>
+<ul>
+    <li><strong>DTO</strong> — @Localizer["класи даних"] (<code>ProductDTO</code>, <code>CategoryDTO</code>);</li>
+    <li><strong>DAL</strong> — @Localizer["доступ до бази даних (EF Core)"];</li>
+    <li><strong>BL</strong> — @Localizer["бізнес-логіка"];</li>
+    <li><strong>MVC</strong> — @Localizer["контролери й представлення цього сайту"].</li>
+</ul>

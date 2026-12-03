@@ -139,5 +139,15 @@ namespace StoreDAL.Tests
                 Assert.That(_dal.GetById(created.PriceHistoryId), Is.Null);
             });
         }
+
+        [Test]
+        public async Task AsyncChain_CreateAndDelete_Works()
+        {
+            var created = await _dal.CreateAsync(new PriceHistoryDTO { ProductId = 1, OldSellingPrice = 1, NewSellingPrice = 2 });
+
+            Assert.That((await _dal.GetAllAsync()).Select(h => h.PriceHistoryId), Does.Contain(created.PriceHistoryId));
+            Assert.That(await _dal.DeleteAsync(created.PriceHistoryId), Is.True);
+            Assert.That(await _dal.DeleteAsync(created.PriceHistoryId), Is.False);
+        }
     }
 }

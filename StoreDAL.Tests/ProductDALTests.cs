@@ -119,5 +119,20 @@ namespace StoreDAL.Tests
                 Assert.That(_dal.GetById(created.ProductId), Is.Null);
             });
         }
+
+        [Test]
+        public async Task AsyncChain_CreateUpdateDelete_WorksThroughGetByIdAsync()
+        {
+            var created = await _dal.CreateAsync(new ProductDTO { ProductName = "Async", PurchasePrice = 1, SellingPrice = 2, CategoryId = _categoryId });
+            created.SellingPrice = 3;
+
+            Assert.That(await _dal.UpdateAsync(created), Is.True);
+            Assert.That((await _dal.GetByIdAsync(created.ProductId))!.SellingPrice, Is.EqualTo(3));
+            Assert.That(await _dal.GetAllAsync(), Has.Count.EqualTo(1));
+            Assert.That(await _dal.DeleteAsync(created.ProductId), Is.True);
+            Assert.That(await _dal.GetByIdAsync(created.ProductId), Is.Null);
+            Assert.That(await _dal.UpdateAsync(created), Is.False);
+            Assert.That(await _dal.DeleteAsync(created.ProductId), Is.False);
+        }
     }
 }

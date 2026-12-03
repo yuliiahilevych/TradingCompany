@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Назва" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Вхідна ціна" xml:space="preserve">
+    <value>Purchase price</value>
+  </data>
+  <data name="Ціна продажу" xml:space="preserve">
+    <value>Selling price</value>
+  </data>
+  <data name="Статус" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Оновлено" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Товари" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Додати" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Пошук за назвою" xml:space="preserve">
+    <value>Search by name</value>
+  </data>
+  <data name="Категорія" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Усі категорії" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="Знайти" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Скинути" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Знайдено товарів: {0}" xml:space="preserve">
+    <value>Products found: {0}</value>
+  </data>
+  <data name="Товарів не знайдено." xml:space="preserve">
+    <value>No products found.</value>
+  </data>
+  <data name="Докладно" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Змінити" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Розблокувати" xml:space="preserve">
+    <value>Unblock</value>
+  </data>
+  <data name="Заблокувати" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="Історія цін" xml:space="preserve">
+    <value>Price history</value>
+  </data>
+  <data name="Видалити" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+</root>

@@ -116,5 +116,18 @@ namespace StoreDAL.Tests
                 Assert.That(_dal.GetById(created.CategoryId), Is.Null);
             });
         }
+
+        [Test]
+        public async Task AsyncChain_CreateUpdateDelete_WorksThroughGetByIdAsync()
+        {
+            var created = await _dal.CreateAsync(new CategoryDTO { CategoryName = "Async" });
+            created.Description = "new";
+
+            Assert.That(await _dal.UpdateAsync(created), Is.True);
+            Assert.That((await _dal.GetByIdAsync(created.CategoryId))!.Description, Is.EqualTo("new"));
+            Assert.That(await _dal.GetAllAsync(), Has.Count.EqualTo(1));
+            Assert.That(await _dal.DeleteAsync(created.CategoryId), Is.True);
+            Assert.That(await _dal.GetByIdAsync(created.CategoryId), Is.Null);
+        }
     }
 }

@@ -1,0 +1,17 @@
+﻿@model ProductDisplayViewModel
+@{
+    ViewData["Title"] = Localizer["Видалення товару"];
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<p>@Localizer["Видалити товар «{0}» разом з історією цін? Цю дію не можна скасувати.", Model.ProductName]</p>
+
+<partial name="_ProductDetails" model="Model" />
+
+<form asp-action="Delete" asp-route-id="@Model.ProductId" method="post">
+    <button type="submit" class="btn btn-danger">@Localizer["Видалити"]</button>
+    <a asp-action="Index" class="btn btn-link">@Localizer["Скасувати"]</a>
+</form>

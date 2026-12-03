@@ -1,5 +1,6 @@
 ﻿using Moq;
 using NUnit.Framework;
+using StoreBL.Exceptions;
 using StoreBL.Users;
 using StoreDAL.EF.Interfaces;
 using StoreDTO;
@@ -103,6 +104,100 @@ namespace StoreBL.Tests
             _service.Logout();
 
             _session.Verify(s => s.SignOut(), Times.Once);
+        }
+
+        // ----- Методи для вебзастосунку: сервіс створюється без сесії -----
+
+        private AuthService CreateWebService()
+        {
+            _userDal.Setup(d => d.GetByLoginAsync("manager", It.IsAny<CancellationToken>())).ReturnsAsync(_manager);
+            _userDal.Setup(d => d.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(_manager);
+            _userDal.Setup(d => d.GetRoleIdByNameAsync(Roles.Seller, It.IsAny<CancellationToken>())).ReturnsAsync(2);
+            _userDal.Setup(d => d.CreateAsync(It.IsAny<UserDTO>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new UserDTO { UserId = 7 });
+            _userDal.Setup(d => d.UpdateAsync(It.IsAny<UserDTO>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            return new AuthService(_userDal.Object, _hasher.Object);
+        }
+
+        [Test]
+        public void Login_WithoutSession_ThrowsInvalidOperation()
+        {
+            Assert.Throws<InvalidOperationException>(() => CreateWebService().Login("manager", "manager123"));
+        }
+
+        [Test]
+        public async Task ValidateCredentialsAsync_CorrectPassword_ReturnsUserWithoutSession()
+        {
+            var user = await CreateWebService().ValidateCredentialsAsync(" manager ", "manager123");
+
+            Assert.That(user, Is.Not.Null);
+            Assert.That(user!.UserId, Is.EqualTo(1));
+            Assert.That(user.RoleName, Is.EqualTo(Roles.ProductManager));
+        }
+
+        [Test]
+        public async Task ValidateCredentialsAsync_WrongPassword_ReturnsNull()
+        {
+            Assert.That(await CreateWebService().ValidateCredentialsAsync("manager", "wrong"), Is.Null);
+        }
+
+        [Test]
+        public async Task ValidateCredentialsAsync_UnknownLogin_ReturnsNullButStillHashes()
+        {
+            Assert.That(await CreateWebService().ValidateCredentialsAsync("nobody", "manager123"), Is.Null);
+            _hasher.Verify(h => h.Hash("manager123", Guid.Empty), Times.Once);
+        }
+
+        [Test]
+        public async Task ValidateCredentialsAsync_InactiveUser_ReturnsNull()
+        {
+            _manager.IsActive = false;
+
+            Assert.That(await CreateWebService().ValidateCredentialsAsync("manager", "manager123"), Is.Null);
+        }
+
+        [Test]
+        public async Task CreateUserAsync_Valid_SavesUserWithRoleAndHash()
+        {
+            var hash = new byte[] { 1, 2, 3 };
+            _hasher.Setup(h => h.Hash("secret1", It.IsAny<Guid>())).Returns(hash);
+
+            var id = await CreateWebService().CreateUserAsync(" seller ", "secret1", Roles.Seller);
+
+            Assert.That(id, Is.EqualTo(7));
+            _userDal.Verify(d => d.CreateAsync(
+                It.Is<UserDTO>(u => u.Login == "seller" && u.RoleId == 2 && u.IsActive && u.PasswordHash == hash),
+                It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [TestCase("manager", "secret1")]
+        [TestCase("seller", "123")]
+        public void CreateUserAsync_DuplicateOrShortPassword_ThrowsAndDoesNotCallDal(string login, string password)
+        {
+            Assert.ThrowsAsync<BusinessRuleException>(
+                () => CreateWebService().CreateUserAsync(login, password, Roles.Seller));
+
+            _userDal.Verify(d => d.CreateAsync(It.IsAny<UserDTO>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task ChangePasswordAsync_CorrectCurrentPassword_SavesNewSalt()
+        {
+            var oldSalt = _manager.PasswordSalt;
+
+            var changed = await CreateWebService().ChangePasswordAsync(1, "manager123", "newSecret");
+
+            Assert.That(changed, Is.True);
+            _userDal.Verify(d => d.UpdateAsync(It.Is<UserDTO>(u => u.PasswordSalt != oldSalt), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public void ChangePasswordAsync_WrongCurrentPassword_ThrowsAndDoesNotSave()
+        {
+            Assert.ThrowsAsync<BusinessRuleException>(
+                () => CreateWebService().ChangePasswordAsync(1, "wrong", "newSecret"));
+
+            _userDal.Verify(d => d.UpdateAsync(It.IsAny<UserDTO>(), It.IsAny<CancellationToken>()), Times.Never);
         }
     }
 }

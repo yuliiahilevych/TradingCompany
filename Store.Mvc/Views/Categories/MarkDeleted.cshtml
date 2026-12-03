@@ -1,0 +1,17 @@
+﻿@model CategoryDisplayViewModel
+@{
+    ViewData["Title"] = Localizer["Позначення категорії на видалення"];
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<p>@Localizer["Позначити категорію «{0}» на видалення? Усі її товари буде заблоковано.", Model.CategoryName]</p>
+
+<partial name="_CategoryDetails" model="Model" />
+
+<form asp-action="MarkDeleted" asp-route-id="@Model.CategoryId" method="post">
+    <button type="submit" class="btn btn-danger">@Localizer["Позначити на видалення"]</button>
+    <a asp-action="Index" class="btn btn-link">@Localizer["Скасувати"]</a>
+</form>

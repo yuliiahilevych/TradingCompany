@@ -2,12 +2,8 @@
 
 namespace StoreBL.Users
 {
-    public interface IUserSession
+    public interface IUserSession : ICurrentUser
     {
-        UserDTO? CurrentUser { get; }
-        bool IsAuthenticated { get; }
-        bool IsProductManager { get; }
-
         void SignIn(UserDTO user);
         void SignOut();
     }

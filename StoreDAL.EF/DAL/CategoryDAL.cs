@@ -1,5 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using StoreDAL.EF.Data;
 using StoreDAL.EF.Entities;
 using StoreDAL.EF.Interfaces;
@@ -48,6 +51,51 @@ namespace StoreDAL.EF.DAL
         public bool Delete(int id)
         {
             return DeleteEntity(id);
+        }
+
+
+        public async Task<List<CategoryDTO>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            var entities = await GetAllEntitiesAsync(cancellationToken).ConfigureAwait(false);
+            return entities.Select(ToDto).ToList();
+        }
+
+        public async Task<CategoryDTO?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var entity = await Table
+                .AsNoTracking()
+                .SingleOrDefaultAsync(c => c.CategoryId == id, cancellationToken)
+                .ConfigureAwait(false);
+
+            return entity == null ? null : ToDto(entity);
+        }
+
+        public async Task<CategoryDTO> CreateAsync(CategoryDTO category, CancellationToken cancellationToken = default)
+        {
+            var entity = new tblCategory
+            {
+                CategoryName = category.CategoryName,
+                IsDeleted = category.IsDeleted,
+                Description = category.Description
+            };
+            return ToDto(await AddEntityAsync(entity, cancellationToken).ConfigureAwait(false));
+        }
+
+        public async Task<bool> UpdateAsync(CategoryDTO category, CancellationToken cancellationToken = default)
+        {
+            var entity = await FindEntityAsync(category.CategoryId, cancellationToken).ConfigureAwait(false);
+            if (entity == null) return false;
+
+            entity.CategoryName = category.CategoryName;
+            entity.IsDeleted = category.IsDeleted;
+            entity.Description = category.Description;
+            await SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        {
+            return await DeleteEntityAsync(id, cancellationToken).ConfigureAwait(false);
         }
 
         private static CategoryDTO ToDto(tblCategory entity)

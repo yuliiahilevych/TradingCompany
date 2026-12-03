@@ -1,0 +1,12 @@
+﻿@model CategoryDisplayViewModel
+@{
+    ViewData["Title"] = Model.CategoryName;
+}
+
+<h1>@Model.CategoryName</h1>
+
+<partial name="_CategoryDetails" model="Model" />
+
+<a asp-action="Edit" asp-route-id="@Model.CategoryId" class="btn btn-outline-primary">@Localizer["Змінити"]</a>
+<a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.CategoryId" class="btn btn-outline-secondary">@Localizer["Товари категорії"]</a>
+<a asp-action="Index" class="btn btn-link">@Localizer["До списку категорій"]</a>

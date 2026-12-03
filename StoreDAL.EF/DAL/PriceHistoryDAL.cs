@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using StoreDAL.EF.Data;
 using StoreDAL.EF.Entities;
 using StoreDAL.EF.Interfaces;
@@ -52,6 +54,30 @@ namespace StoreDAL.EF.DAL
         public bool Delete(int id)
         {
             return DeleteEntity(id);
+        }
+
+        public async Task<List<PriceHistoryDTO>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            var entities = await GetAllEntitiesAsync(cancellationToken).ConfigureAwait(false);
+            return entities.Select(ToDto).ToList();
+        }
+
+        public async Task<PriceHistoryDTO> CreateAsync(PriceHistoryDTO history, CancellationToken cancellationToken = default)
+        {
+            var entity = new tblPriceHistory
+            {
+                ProductId = history.ProductId,
+                OldPurchasePrice = history.OldPurchasePrice,
+                NewPurchasePrice = history.NewPurchasePrice,
+                OldSellingPrice = history.OldSellingPrice,
+                NewSellingPrice = history.NewSellingPrice
+            };
+            return ToDto(await AddEntityAsync(entity, cancellationToken).ConfigureAwait(false));
+        }
+
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        {
+            return await DeleteEntityAsync(id, cancellationToken).ConfigureAwait(false);
         }
 
         private static PriceHistoryDTO ToDto(tblPriceHistory entity)

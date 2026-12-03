@@ -1,0 +1,38 @@
+﻿@model ProfileViewModel
+@{
+    ViewData["Title"] = "Профіль";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Логін</dt>
+    <dd class="col-sm-9">@Model.Login</dd>
+
+    <dt class="col-sm-3">Роль</dt>
+    <dd class="col-sm-9">@(Model.IsProductManager ? "менеджер товарів" : "продавець")</dd>
+
+    <dt class="col-sm-3">Сесію розпочато (UTC)</dt>
+    <dd class="col-sm-9">@Model.IssuedUtc?.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+
+    <dt class="col-sm-3">Сесія спливає (UTC)</dt>
+    <dd class="col-sm-9">@Model.ExpiresUtc?.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+
+    <dt class="col-sm-3">Запам'ятати мене</dt>
+    <dd class="col-sm-9">@(Model.IsPersistent ? "так" : "ні (cookie зникне разом із браузером)")</dd>
+</dl>
+
+<a asp-action="ChangePassword" class="btn btn-outline-primary">Змінити пароль</a>
+
+<h2 class="mt-4">Твердження (claims) у cookie</h2>
+<table class="table table-striped">
+    <tbody>
+        @foreach (var claim in Model.Claims)
+        {
+            <tr>
+                <td>@claim.Type</td>
+                <td>@claim.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,12 @@
+﻿@model ProductDisplayViewModel
+@{
+    ViewData["Title"] = Model.ProductName;
+}
+
+<h1>@Model.ProductName</h1>
+
+<partial name="_ProductDetails" model="Model" />
+
+<a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-outline-primary">@Localizer["Змінити"]</a>
+<a asp-action="History" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">@Localizer["Історія цін"]</a>
+<a asp-action="Index" class="btn btn-link">@Localizer["До списку товарів"]</a>

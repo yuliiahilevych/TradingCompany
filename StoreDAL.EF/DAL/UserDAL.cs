@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using StoreDAL.EF.Data;
 using StoreDAL.EF.Entities;
@@ -66,10 +68,74 @@ namespace StoreDAL.EF.DAL
             return DeleteEntity(id);
         }
 
-        // Користувачі разом із їхньою роллю (JOIN з tblRole)
         private IQueryable<tblUser> UsersWithRole()
         {
             return Table.AsNoTracking().Include(u => u.Role);
+        }
+
+        public int? GetRoleIdByName(string roleName)
+        {
+            return _context.tblRole
+                .Where(r => r.RoleName == roleName)
+                .Select(r => (int?)r.RoleId)
+                .FirstOrDefault();
+        }
+
+        public async Task<UserDTO?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var entity = await UsersWithRole()
+                .SingleOrDefaultAsync(u => u.UserId == id, cancellationToken)
+                .ConfigureAwait(false);
+
+            return entity == null ? null : ToDto(entity);
+        }
+
+        public async Task<UserDTO?> GetByLoginAsync(string login, CancellationToken cancellationToken = default)
+        {
+            var entity = await UsersWithRole()
+                .SingleOrDefaultAsync(u => u.Login == login, cancellationToken)
+                .ConfigureAwait(false);
+
+            return entity == null ? null : ToDto(entity);
+        }
+
+        public async Task<UserDTO> CreateAsync(UserDTO user, CancellationToken cancellationToken = default)
+        {
+            var entity = new tblUser
+            {
+                Login = user.Login,
+                PasswordHash = user.PasswordHash,
+                PasswordSalt = user.PasswordSalt,
+                RoleId = user.RoleId,
+                IsActive = user.IsActive
+            };
+            await AddEntityAsync(entity, cancellationToken).ConfigureAwait(false);
+
+            await _context.Entry(entity).Reference(e => e.Role).LoadAsync(cancellationToken).ConfigureAwait(false);
+            return ToDto(entity);
+        }
+
+        public async Task<bool> UpdateAsync(UserDTO user, CancellationToken cancellationToken = default)
+        {
+            var entity = await FindEntityAsync(user.UserId, cancellationToken).ConfigureAwait(false);
+            if (entity == null) return false;
+
+            entity.Login = user.Login;
+            entity.PasswordHash = user.PasswordHash;
+            entity.PasswordSalt = user.PasswordSalt;
+            entity.RoleId = user.RoleId;
+            entity.IsActive = user.IsActive;
+            await SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+
+        public async Task<int?> GetRoleIdByNameAsync(string roleName, CancellationToken cancellationToken = default)
+        {
+            return await _context.tblRole
+                .Where(r => r.RoleName == roleName)
+                .Select(r => (int?)r.RoleId)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
         }
 
         private static UserDTO ToDto(tblUser entity)

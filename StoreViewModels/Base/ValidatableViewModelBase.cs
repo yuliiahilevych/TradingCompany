@@ -6,11 +6,8 @@ namespace StoreViewModels.Base
     public abstract class ValidatableViewModelBase : ViewModelBase, INotifyDataErrorInfo
     {
         private readonly Dictionary<string, List<string>> _errors = new();
-
         public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
-
         public bool HasErrors => _errors.Count > 0;
-
         public IEnumerable GetErrors(string? propertyName)
         {
             return propertyName is not null && _errors.TryGetValue(propertyName, out var errors)

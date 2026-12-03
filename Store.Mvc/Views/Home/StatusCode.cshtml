@@ -1,0 +1,17 @@
+﻿@model StatusCodeViewModel
+@{
+    ViewData["Title"] = Model.IsNotFound ? Localizer["Сторінку не знайдено"] : Localizer["Помилка {0}", Model.StatusCode];
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (Model.IsNotFound)
+{
+    <p>@Localizer["Сторінки {0} немає. Можливо, адресу введено з помилкою або товар уже видалено.", Model.OriginalPath ?? string.Empty]</p>
+}
+else
+{
+    <p>@Localizer["Не вдалося обробити запит (код {0}).", Model.StatusCode]</p>
+}
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary">@Localizer["На головну"]</a>

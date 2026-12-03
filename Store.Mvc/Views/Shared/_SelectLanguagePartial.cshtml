@@ -1,0 +1,14 @@
+﻿@using System.Globalization
+@using Store.Mvc.Localization
+@{
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    var current = CultureInfo.CurrentUICulture.Name;
+}
+<form asp-controller="Home" asp-action="SetLanguage" asp-route-returnUrl="@returnUrl" method="post" class="d-flex me-2">
+    <div class="btn-group btn-group-sm" role="group" aria-label="@Localizer["Мова"]">
+        <button type="submit" name="culture" value="@AppCultures.Ukrainian"
+                class="btn @(current == AppCultures.Ukrainian ? "btn-secondary" : "btn-outline-secondary")">УКР</button>
+        <button type="submit" name="culture" value="@AppCultures.English"
+                class="btn @(current == AppCultures.English ? "btn-secondary" : "btn-outline-secondary")">ENG</button>
+    </div>
+</form>

@@ -8,6 +8,7 @@ using StoreDAL.EF.Data;
 using StoreDAL.EF.Interfaces;
 using StoreDTO;
 using StoreConsole.Menus;
+using StoreBL.Users;
 
 namespace StoreConsole
 {
@@ -17,6 +18,8 @@ namespace StoreConsole
         private static ICategoryDAL _categoryDal = null!;
         private static IProductDAL _productDal = null!;
         private static IPriceHistoryDAL _historyDal = null!;
+        private static IUserDAL _userDal = null!;
+        private static IAuthService _authService = null!;
 
         static void Main()
         {
@@ -46,8 +49,10 @@ namespace StoreConsole
                 _categoryDal = new CategoryDAL(_context);
                 _productDal = new ProductDAL(_context);
                 _historyDal = new PriceHistoryDAL(_context);
+                _userDal = new UserDAL(_context);
+                _authService = new AuthService(_userDal, new PasswordHasher(), new UserSession());
 
-                // якщо база повернула помилку: скасовуємо невдалі зміни й показуємо повідомлення
+
                 Menu.ErrorHandler = ex =>
                 {
                     _context.ChangeTracker.Clear();
@@ -57,7 +62,7 @@ namespace StoreConsole
                         Console.WriteLine("Error: " + ex.Message);
                 };
 
-  
+
                 var categoryMenu = new Menu("Categories")
                     .Add("Show all  ", () =>
                     {
@@ -189,14 +194,91 @@ namespace StoreConsole
                             ? "Deleted." : "Record not found.");
                     });
 
+                var userMenu = new Menu("Users")
+                    .Add("List all  ", () =>
+                    {
+                        foreach (var u in _userDal.GetAll()) PrintUser(u);
+                    })
+                    .Add("Create manager  ", () => CreateUser(Roles.ProductManager))
+                    .Add("Create seller  ", () => CreateUser(Roles.Seller))
+                    .Add("Change password  ", () =>
+                    {
+                        var u = _userDal.GetById(ReadInt("User ID"));
+                        if (u == null) { Console.WriteLine("User not found."); return; }
+
+                        Console.WriteLine($"User: {u.Login}");
+                        string? password = ReadNewPassword();
+                        if (password == null) return;
+
+                        Console.WriteLine(_authService.ChangePassword(u.UserId, password)
+                            ? "Password changed." : "User not found.");
+                    })
+                    .Add("Delete  ", () =>
+                    {
+                        Console.WriteLine(_userDal.Delete(ReadInt("User ID"))
+                            ? "Deleted." : "User not found.");
+                    });
+
                 new Menu("Trading Company", isMainMenu: true)
                     .Add(categoryMenu)
                     .Add(productMenu)
                     .Add(historyMenu)
+                    .Add(userMenu)
                     .Run();
             }
         }
 
+        static void CreateUser(string roleName)
+        {
+            string login = ReadString("Login");
+            string? password = ReadNewPassword();
+            if (password == null) return;
+
+            int id = _authService.CreateUser(login, password, roleName);
+            Console.WriteLine($"Created: #{id} {login.Trim()} ({roleName})");
+        }
+
+        static void PrintUser(UserDTO u) =>
+            Console.WriteLine($"{u.UserId,4} | {u.Login,-20} | {u.RoleName,-15} | {(u.IsActive ? "active" : "DISABLED")}");
+
+        static string? ReadNewPassword()
+        {
+            string password = ReadPassword("Password");
+            string confirm = ReadPassword("Repeat password");
+            if (password != confirm)
+            {
+                Console.WriteLine("Passwords do not match.");
+                return null;
+            }
+            return password;
+        }
+
+        static string ReadPassword(string prompt)
+        {
+            Console.Write($"{prompt}: ");
+            var sb = new StringBuilder();
+            while (true)
+            {
+                var key = Console.ReadKey(intercept: true);
+                if (key.Key == ConsoleKey.Enter) break;
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (sb.Length > 0)
+                    {
+                        sb.Length--;
+                        Console.Write("\b \b");
+                    }
+                    continue;
+                }
+                if (!char.IsControl(key.KeyChar))
+                {
+                    sb.Append(key.KeyChar);
+                    Console.Write('*');
+                }
+            }
+            Console.WriteLine();
+            return sb.ToString();
+        }
         static void PrintCategory(CategoryDTO c) =>
             Console.WriteLine($"{c.CategoryId,4} | {c.CategoryName,-20} | {(c.IsDeleted ? "deleted" : "active"),-9} | {c.Description}");
 

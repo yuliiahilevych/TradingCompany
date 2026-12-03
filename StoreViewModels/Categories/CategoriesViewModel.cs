@@ -11,7 +11,6 @@ namespace StoreViewModels.Categories
     {
         private readonly ICategoryService _categoryService;
         private readonly IDialogService _dialogService;
-
         private CategoryDTO? _selectedCategory;
         private CategoryEditorViewModel? _editor;
         private string? _errorMessage;

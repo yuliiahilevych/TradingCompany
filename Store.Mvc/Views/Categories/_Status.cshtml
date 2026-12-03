@@ -1,0 +1,10 @@
+﻿@model bool
+
+@if (Model)
+{
+    <span class="badge bg-danger">@Localizer["на видалення"]</span>
+}
+else
+{
+    <span class="badge bg-success">@Localizer["активна"]</span>
+}

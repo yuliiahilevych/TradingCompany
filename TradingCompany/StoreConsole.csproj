@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StoreDAL.EF\StoreDAL.EF.csproj" />
+    <ProjectReference Include="..\StoreDB.BL\StoreBL.csproj" />
     <ProjectReference Include="..\StoreDTO\StoreDTO.csproj" />
   </ItemGroup>
 

@@ -65,6 +65,8 @@ namespace StoreDB.WPF
             // BL
             services.AddSingleton<IPasswordHasher, PasswordHasher>();
             services.AddSingleton<IUserSession, UserSession>();
+            // Той самий екземпляр сесії для сервісів, яким досить знати поточного користувача (ProductService, CategoryService)
+            services.AddSingleton<ICurrentUser>(sp => sp.GetRequiredService<IUserSession>());
             services.AddTransient<IAuthService, AuthService>();
             services.AddTransient<ICategoryService, CategoryService>();
             services.AddTransient<IProductService, ProductService>();

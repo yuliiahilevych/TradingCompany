@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>51d9b702-904d-4399-93d5-3fb1e046614f</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StoreDAL.EF\StoreDAL.EF.csproj" />
+    <ProjectReference Include="..\StoreDB.BL\StoreBL.csproj" />
+    <ProjectReference Include="..\StoreDTO\StoreDTO.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.3.0" />
+  </ItemGroup>
+
+</Project>

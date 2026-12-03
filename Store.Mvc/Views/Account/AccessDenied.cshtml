@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Доступ заборонено";
+}
+
+<h1 class="text-danger">@ViewData["Title"]</h1>
+
+<p>Ви увійшли як «@User.Identity?.Name», але ця сторінка доступна лише менеджерам товарів.</p>
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary">На головну</a>
