@@ -77,8 +77,24 @@ You need the .NET 10 SDK and SQL Server. The WPF app runs only on Windows.
 
 1. Create the database using the diagram above and add two roles to `tblRole`: `ProductManager` and `Seller`.
 
-2. Add the connection string for the website:
+2. Add the connection string for the website. In the `Store.Mvc` folder run:
+   `dotnet user-secrets set "ConnectionStrings:StoreDB" "your connection string"`
 
-```
-cd Store.Mvc
-dotnet user-secrets set "ConnectionStrings:StoreDB" "your
+3. For the console and WPF apps, create `appsettings.json` in the project folder:
+   `{ "ConnectionStrings": { "StoreDB": "your connection string" } }`
+
+4. Run the console app and create a manager account.
+
+5. Start the website: `dotnet run --project Store.Mvc`
+
+## Testing
+
+Run all tests with `dotnet test`.
+
+Implemented:
+
+* tests for the database layer (`StoreDAL.Tests`)
+* tests for the business logic (`StoreBL.Tests`)
+* tests for the WPF view models (`StoreViewModels.Tests`)
+* unit tests for the website controllers, using Moq (`Store.Mvc.Tests`)
+* integration tests that start the whole website in memory and check, for example, that a guest is sent to the login page and a seller gets "Access denied" (`SiteIntegrationTests`)
